@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Pay ₹{{e.fee}}{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto bg-white rounded-2xl shadow-xl p-8 mt-6">
+  <div class="text-center mb-6">
+    <div class="text-5xl">💳</div>
+    <h1 class="text-2xl font-bold mt-2">Complete Payment</h1>
+    <p class="text-sm text-slate-500">Secure mock gateway (no real money)</p>
+  </div>
+
+  <div class="bg-slate-50 rounded-xl p-4 mb-5 text-sm space-y-1">
+    <div><b>Token:</b> <span class="font-mono">{{e.token_number}}</span></div>
+    <div><b>Ref:</b> <span class="font-mono">{{e.ref_no}}</span></div>
+    <div><b>Service:</b> {{SERVICE_LABEL.get(e.service_type, e.service_type)}}</div>
+    <div><b>Customer:</b> {{e.full_name}}</div>
+    <div class="text-2xl font-bold text-sky-700 mt-2">₹ {{e.fee}}</div>
+  </div>
+
+  {% if e.payment_status == 'paid' %}
+    <div class="bg-emerald-100 text-emerald-800 p-3 rounded">✓ Already paid.</div>
+    <a href="{{url_for('csc_view', eid=e.id)}}" class="block text-center mt-4 bg-sky-600 text-white py-2 rounded-lg">View</a>
+  {% else %}
+    <form method="post" onsubmit="return lvConfirm('Confirm payment of ₹{{e.fee}}?')">
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <label class="border rounded-lg p-3 cursor-pointer hover:bg-slate-50 text-center">
+          <input type="radio" name="method" value="upi" checked class="hidden">📱 UPI
+        </label>
+        <label class="border rounded-lg p-3 cursor-pointer hover:bg-slate-50 text-center">
+          <input type="radio" name="method" value="card" class="hidden">💳 Card
+        </label>
+      </div>
+      <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg">
+        Pay ₹{{e.fee}} Securely
+      </button>
+    </form>
+    <a href="{{url_for('csc_dashboard')}}" class="block text-center text-xs text-slate-500 mt-3 hover:underline">Cancel & save for later</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Payment Successful{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto bg-white rounded-2xl shadow-xl p-8 mt-6 text-center">
+  <div class="text-6xl mb-3">✅</div>
+  <h1 class="text-2xl font-bold text-emerald-600">Payment Successful</h1>
+  <p class="text-sm text-slate-500 mb-5">Your form has been forwarded to the Aadhaar Operator.</p>
+
+  <div class="bg-slate-50 rounded-xl p-5 text-left text-sm space-y-2">
+    <div class="flex justify-between"><span class="text-slate-500">Token Number</span><b class="font-mono text-base">{{e.token_number}}</b></div>
+    <div class="flex justify-between"><span class="text-slate-500">Reference</span><b class="font-mono">{{e.ref_no}}</b></div>
+    <div class="flex justify-between"><span class="text-slate-500">Customer</span><b>{{e.full_name}}</b></div>
+    <div class="flex justify-between"><span class="text-slate-500">Service</span><b>{{SERVICE_LABEL.get(e.service_type, e.service_type)}}</b></div>
+    <div class="flex justify-between"><span class="text-slate-500">Amount Paid</span><b class="text-emerald-600">₹ {{e.fee}}</b></div>
+    <div class="flex justify-between"><span class="text-slate-500">Payment Token</span><b class="font-mono text-xs">{{e.payment_token}}</b></div>
+    <div class="flex justify-between"><span class="text-slate-500">Date & Time</span><b>{{e.paid_at.strftime('%d %b %Y, %H:%M:%S')}}</b></div>
+  </div>
+
+  <div class="flex gap-2 mt-5">
+    <a href="{{url_for('csc_receipt', eid=e.id)}}" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg font-semibold">⬇ Download Receipt</a>
+    <a href="{{url_for('csc_dashboard')}}" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-lg font-semibold">Dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{e.ref_no}}{% endblock %}
+{% block content %}
+<div class="flex justify-between flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="text-2xl font-bold">{{e.full_name}}</h1>
+    <div class="text-sm text-slate-500">Token <b>{{e.token_number}}</b> • Ref <b>{{e.ref_no}}</b></div>
+  </div>
+  <div class="flex gap-2">
+    {% if e.payment_status == 'pending' %}
+      <a href="{{url_for('csc_pay', eid=e.id)}}" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg">Pay ₹{{e.fee}}</a>
+    {% endif %}
+    <a href="{{url_for('csc_receipt', eid=e.id)}}" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg">Receipt PDF</a>
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded-2xl shadow p-5 text-sm space-y-2">
+    <h3 class="font-semibold text-base mb-2">Customer</h3>
+    <div><b>Service:</b> {{SERVICE_LABEL.get(e.service_type, e.service_type)}}</div>
+    <div><b>DOB:</b> {{e.dob or '—'}} • <b>Gender:</b> {{e.gender or '—'}}</div>
+    <div><b>Mobile:</b> {{e.mobile or '—'}} • <b>Email:</b> {{e.email or '—'}}</div>
+    <div><b>Address:</b> {{e.address_line or '—'}}, {{e.city or ''}} {{e.state or ''}} {{e.pincode or ''}}</div>
+    <div><b>Existing Aadhaar:</b> {{e.existing_aadhaar or '—'}}</div>
+  </div>
+  <div class="bg-white rounded-2xl shadow p-5 text-sm space-y-2">
+    <h3 class="font-semibold text-base mb-2">Status & Payment</h3>
+    <div><b>Status:</b> <span class="px-2 py-0.5 rounded bg-slate-100">{{e.status}}</span></div>
+    <div><b>Payment:</b> {{e.payment_status}} {% if e.paid_at %}({{e.paid_at.strftime('%d %b %H:%M')}}){% endif %}</div>
+    <div><b>Payment Token:</b> <span class="font-mono text-xs">{{e.payment_token or '—'}}</span></div>
+    <div><b>URN:</b> {{e.urn or '—'}}</div>
+    <div><b>EID:</b> {{e.eid or '—'}}</div>
+    <div><b>Aadhaar No.:</b> {{e.aadhaar_number or '—'}}</div>
+    {% if e.rejection_reason %}<div class="text-rose-600"><b>Reason:</b> {{e.rejection_reason}}</div>{% endif %}
+    {% if e.approved_by_admin %}
+      <div class="text-emerald-700 text-xs mt-2 border-t pt-2">
+        ✓ Approved by admin on {{e.approved_at.strftime('%d %b %H:%M')}}<br>
+        Operator commission ₹{{e.operator_commission}} • Admin ₹{{e.admin_commission}}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if docs %}
+<div class="bg-white rounded-2xl shadow p-5 mt-4">
+  <h3 class="font-semibold mb-3">Documents</h3>
+  <div class="flex gap-3 flex-wrap">
+    {% for d in docs %}
+      <a href="/static/uploads/{{d.stored_name}}" target="_blank" class="border rounded-lg p-2 text-xs hover:bg-slate-50">
+        📎 {{d.doc_type}}<div class="text-slate-400">{{d.file_name}}</div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

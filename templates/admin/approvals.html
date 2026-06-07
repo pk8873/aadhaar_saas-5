@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-3">Pending Approvals</h1>
+<p class="text-sm text-slate-500 mb-4">Review operator submissions, set commission, then approve to credit wallets. Refund to refund the CSC operator.</p>
+
+{% if not items %}
+  <div class="bg-white rounded-2xl shadow p-8 text-center text-slate-500">✨ Nothing waiting for approval.</div>
+{% endif %}
+
+<div class="space-y-4">
+{% for e in items %}
+  <div class="bg-white rounded-2xl shadow p-5">
+    <div class="flex justify-between flex-wrap gap-3 mb-3">
+      <div>
+        <div class="font-mono text-xs text-slate-500">{{e.token_number}} • {{e.ref_no}}</div>
+        <div class="text-lg font-bold">{{e.full_name}} — {{SERVICE_LABEL.get(e.service_type, e.service_type)}}</div>
+        <div class="text-sm text-slate-500">
+          Operator: <b>{{e.aop.username if e.aop else '—'}}</b> •
+          Submitted: {{e.processed_at.strftime('%d %b %Y %H:%M')}} •
+          Fee paid: <b>₹{{e.fee}}</b>
+        </div>
+      </div>
+      {% if e.proof_file %}
+      <a href="/static/proofs/{{e.proof_file}}" target="_blank" class="bg-slate-800 text-white px-3 py-1.5 rounded text-sm self-start">📎 View Proof</a>
+      {% endif %}
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-3 text-xs bg-slate-50 rounded-lg p-3 mb-3">
+      <div><b>URN:</b> {{e.urn or '—'}}</div>
+      <div><b>EID:</b> {{e.eid or '—'}}</div>
+      <div><b>Aadhaar:</b> {{e.aadhaar_number or '—'}}</div>
+    </div>
+
+    <form method="post" class="flex flex-wrap gap-2 items-end" onsubmit="return lvConfirm('Approve and credit wallets?')">
+      <input type="hidden" name="eid" value="{{e.id}}">
+      <div>
+        <label class="text-xs text-slate-500">Operator Commission ₹</label>
+        <input name="operator_commission" type="number" step="0.01" min="0" max="{{e.fee}}" value="{{ (e.fee * 0.6)|round(2) }}" class="w-32 border rounded-lg px-3 py-2">
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Admin Commission ₹</label>
+        <input name="admin_commission" type="number" step="0.01" min="0" max="{{e.fee}}" value="{{ (e.fee * 0.4)|round(2) }}" class="w-32 border rounded-lg px-3 py-2">
+      </div>
+      <button name="action" value="approve" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold">✓ Approve</button>
+    </form>
+
+    <form method="post" class="mt-2 flex gap-2" onsubmit="return lvConfirm('Refund ₹{{e.fee}} to CSC operator and close this task?')">
+      <input type="hidden" name="eid" value="{{e.id}}">
+      <input name="reason" placeholder="Refund reason" class="flex-1 border rounded-lg px-3 py-2 text-sm">
+      <button name="action" value="refund" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg text-sm">↩ Refund CSC</button>
+    </form>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}New Enrolment{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">New Pre-Enrolment</h1>
+<form method="post" enctype="multipart/form-data" class="space-y-6">
+  <div class="bg-white rounded-2xl shadow p-5">
+    <h2 class="font-semibold mb-3">Service & Branch</h2>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div>
+        <label class="text-sm">Service Type *</label>
+        <select name="service_type" id="svc" class="w-full border rounded-lg px-3 py-2" required>
+          {% for k,v in SERVICE_LABEL.items() %}
+            <option value="{{k}}">{{v}} (₹{{fees.get(k, 100)}})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-sm">Branch</label>
+        <select name="branch_id" class="w-full border rounded-lg px-3 py-2">
+          <option value="">— None —</option>
+          {% for b in branches %}<option value="{{b.id}}">{{b.name}} ({{b.city}})</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-5">
+    <h2 class="font-semibold mb-3">Customer Details</h2>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <input name="full_name" placeholder="Full Name *" class="border rounded-lg px-3 py-2" required>
+      <input name="father_name" placeholder="Father's Name" class="border rounded-lg px-3 py-2">
+      <input name="dob" type="date" class="border rounded-lg px-3 py-2">
+      <select name="gender" class="border rounded-lg px-3 py-2">
+        <option value="">Gender</option><option>Male</option><option>Female</option><option>Other</option>
+      </select>
+      <input name="mobile" placeholder="Mobile *" class="border rounded-lg px-3 py-2" required>
+      <input name="email" type="email" placeholder="Email" class="border rounded-lg px-3 py-2">
+      <input name="existing_aadhaar" placeholder="Existing Aadhaar (for updates)" class="border rounded-lg px-3 py-2 sm:col-span-2">
+      <textarea name="address_line" placeholder="Address" class="border rounded-lg px-3 py-2 sm:col-span-2" rows="2"></textarea>
+      <input name="city" placeholder="City" class="border rounded-lg px-3 py-2">
+      <input name="state" placeholder="State" class="border rounded-lg px-3 py-2">
+      <input name="pincode" placeholder="Pincode" class="border rounded-lg px-3 py-2">
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow p-5">
+    <h2 class="font-semibold mb-3">Documents (PDF/JPG/PNG, max 15 MB each)</h2>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div><label class="text-sm">Photo</label><input type="file" name="photo" accept=".png,.jpg,.jpeg" class="w-full"></div>
+      <div><label class="text-sm">ID Proof</label><input type="file" name="id_proof" accept=".png,.jpg,.jpeg,.pdf" class="w-full"></div>
+      <div><label class="text-sm">Address Proof</label><input type="file" name="address_proof" accept=".png,.jpg,.jpeg,.pdf" class="w-full"></div>
+      <div><label class="text-sm">DOB Proof</label><input type="file" name="dob_proof" accept=".png,.jpg,.jpeg,.pdf" class="w-full"></div>
+    </div>
+  </div>
+
+  <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800">
+    💳 After saving you'll be taken to a secure payment page. The form will be forwarded to the Aadhaar Operator only after payment is successful.
+  </div>
+
+  <button class="bg-sky-600 hover:bg-sky-700 text-white px-6 py-2.5 rounded-lg font-semibold">Save & Continue to Payment</button>
+</form>
+{% endblock %}

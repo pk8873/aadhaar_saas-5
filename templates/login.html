@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto mt-10 bg-white rounded-2xl shadow-xl p-8">
+  <div class="text-center mb-6">
+    <div class="text-5xl">🆔</div>
+    <h1 class="text-2xl font-bold mt-2">Sign In</h1>
+    <p class="text-sm text-slate-500">Choose your role to continue</p>
+  </div>
+
+  <div class="flex border rounded-lg overflow-hidden mb-5 text-sm font-medium">
+    <a href="{{url_for('login', role='csc_operator')}}"
+       class="flex-1 text-center py-2 {{ 'bg-sky-600 text-white' if selected_role=='csc_operator' else 'bg-slate-50 hover:bg-slate-100' }}">
+      CSC Operator
+    </a>
+    <a href="{{url_for('login', role='aadhaar_operator')}}"
+       class="flex-1 text-center py-2 {{ 'bg-sky-600 text-white' if selected_role=='aadhaar_operator' else 'bg-slate-50 hover:bg-slate-100' }}">
+      Aadhaar Operator
+    </a>
+  </div>
+
+  {% if selected_role == 'aadhaar_operator' %}
+  <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-lg p-3 mb-4">
+    ℹ️ Aadhaar Operators cannot self-register. Use the username & password provided by your admin.
+  </div>
+  {% endif %}
+
+  <form method="post" class="space-y-4">
+    <input type="hidden" name="role" value="{{selected_role}}">
+    <div>
+      <label class="text-sm font-medium">Username / Email / Mobile</label>
+      <input name="identifier" required autofocus class="mt-1 w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-sky-400">
+    </div>
+    <div>
+      <label class="text-sm font-medium">Password</label>
+      <input name="password" type="password" required class="mt-1 w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-sky-400">
+    </div>
+    <button class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold py-2.5 rounded-lg">Sign In</button>
+  </form>
+
+  {% if selected_role == 'csc_operator' %}
+  <div class="text-center mt-4 text-sm">
+    New CSC Operator? <a href="{{url_for('register')}}" class="text-sky-600 font-semibold hover:underline">Create an account</a>
+  </div>
+  {% endif %}
+
+  <div class="text-center mt-3 text-xs text-slate-400">
+    Admin? Go to <a href="{{url_for('admin_login')}}" class="underline">/admin/login</a>
+  </div>
+</div>
+{% endblock %}

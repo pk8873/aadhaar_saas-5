@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-xl mt-10">
+  <div class="text-center mb-5">
+    <div class="text-4xl">🆔</div>
+    <h2 class="text-2xl font-bold mt-2">CSC Operator Registration</h2>
+    <p class="text-xs text-slate-500">Free signup. Start collecting enrolments in 30 seconds.</p>
+  </div>
+  <form method="post" class="space-y-3">
+    <input name="full_name" placeholder="Full Name" class="w-full border rounded-lg px-3 py-2">
+    <input name="username" placeholder="Username *" class="w-full border rounded-lg px-3 py-2" required>
+    <input name="email" type="email" placeholder="Email" class="w-full border rounded-lg px-3 py-2">
+    <input name="mobile" placeholder="Mobile" class="w-full border rounded-lg px-3 py-2">
+    <input name="password" type="password" placeholder="Password (6+ chars) *" class="w-full border rounded-lg px-3 py-2" required minlength="6">
+    <button class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-lg font-semibold">Create Account</button>
+  </form>
+  <div class="text-center mt-4 text-sm">
+    Already have an account? <a href="{{url_for('login')}}" class="text-sky-600 font-semibold hover:underline">Sign in</a>
+  </div>
+</div>
+{% endblock %}

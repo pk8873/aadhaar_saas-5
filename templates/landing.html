@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Aadhaar Pre-Enrolment Portal{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto text-center mt-10">
+  <div class="text-7xl mb-4">🆔</div>
+  <h1 class="text-4xl font-bold mb-3">Aadhaar Pre-Enrolment Platform</h1>
+  <p class="text-slate-600 mb-8">Fast, paperless intake for CSC operators. Verified processing by authorised Aadhaar operators.</p>
+  <div class="flex gap-3 justify-center flex-wrap">
+    <a href="{{url_for('register')}}" class="bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 rounded-lg font-semibold">Register as CSC Operator</a>
+    <a href="{{url_for('login')}}" class="bg-white border border-slate-300 hover:bg-slate-50 px-6 py-3 rounded-lg font-semibold">Sign In</a>
+  </div>
+  <p class="text-xs text-slate-500 mt-6">Aadhaar Operator? Use credentials provided by your admin.</p>
+</div>
+{% endblock %}

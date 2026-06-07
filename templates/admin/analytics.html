@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Analytics</h1>
+<div class="bg-white rounded-2xl shadow p-5 mb-4">
+  <h3 class="font-semibold mb-2">Enrolments per Day (last 30)</h3>
+  <canvas id="trend" height="80"></canvas>
+</div>
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded-2xl shadow p-5"><h3 class="font-semibold mb-2">By Service</h3><canvas id="svc"></canvas></div>
+  <div class="bg-white rounded-2xl shadow p-5"><h3 class="font-semibold mb-2">By Status</h3><canvas id="st"></canvas></div>
+</div>
+<script>
+new Chart(document.getElementById('trend'), {type:'line', data:{labels:{{labels|tojson}}, datasets:[{label:'Enrolments', data:{{data|tojson}}, borderColor:'#0ea5e9', backgroundColor:'rgba(14,165,233,.2)', fill:true, tension:.3}]}});
+new Chart(document.getElementById('svc'), {type:'doughnut', data:{labels:{{by_service|map(attribute=0)|list|tojson}}, datasets:[{data:{{by_service|map(attribute=1)|list|tojson}}, backgroundColor:['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#64748b']}]}});
+new Chart(document.getElementById('st'), {type:'doughnut', data:{labels:{{by_status|map(attribute=0)|list|tojson}}, datasets:[{data:{{by_status|map(attribute=1)|list|tojson}}, backgroundColor:['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#64748b','#a855f7']}]}});
+</script>
+{% endblock %}

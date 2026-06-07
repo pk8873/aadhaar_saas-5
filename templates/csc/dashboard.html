@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}CSC Dashboard{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-end justify-between mb-5 gap-3">
+  <div>
+    <h1 class="text-2xl font-bold">My Enrolments</h1>
+    <p class="text-sm text-slate-500">Welcome back, {{current_user.full_name or current_user.username}}.</p>
+  </div>
+  <div class="flex gap-3 items-center">
+    <div class="bg-white rounded-xl shadow px-4 py-2 text-right">
+      <div class="text-xs text-slate-500">Wallet (net margin)</div>
+      <div class="text-xl font-bold text-emerald-600">₹ {{ '%.2f'|format(wallet) }}</div>
+    </div>
+    <a href="{{url_for('csc_new')}}" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg font-semibold">+ New Enrolment</a>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-5">
+  {% for label,val,color in [
+    ('Total', stats.total, 'slate'),
+    ('Unpaid', stats.awaiting_payment, 'amber'),
+    ('In Queue', stats.pending, 'sky'),
+    ('In Progress', stats.in_progress, 'indigo'),
+    ('Submitted', stats.submitted, 'violet'),
+    ('Approved', stats.approved, 'emerald'),
+  ] %}
+    <div class="bg-white rounded-xl shadow p-4">
+      <div class="text-xs text-slate-500">{{label}}</div>
+      <div class="text-2xl font-bold text-{{color}}-600">{{val}}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="bg-white rounded-2xl shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-600 text-left">
+      <tr>
+        <th class="p-3">Token</th><th class="p-3">Ref</th><th class="p-3">Customer</th>
+        <th class="p-3">Service</th><th class="p-3">Fee</th><th class="p-3">Payment</th>
+        <th class="p-3">Status</th><th class="p-3">Date</th><th class="p-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y">
+    {% for e in items %}
+      <tr class="hover:bg-slate-50">
+        <td class="p-3 font-mono text-xs">{{e.token_number}}</td>
+        <td class="p-3 font-mono text-xs">{{e.ref_no}}</td>
+        <td class="p-3">{{e.full_name}}<div class="text-xs text-slate-500">{{e.mobile}}</div></td>
+        <td class="p-3">{{SERVICE_LABEL.get(e.service_type, e.service_type)}}</td>
+        <td class="p-3">₹{{e.fee}}</td>
+        <td class="p-3">
+          <span class="text-xs px-2 py-0.5 rounded {{ 'bg-emerald-100 text-emerald-700' if e.payment_status=='paid' else ('bg-slate-200 text-slate-600' if e.payment_status=='refunded' else 'bg-amber-100 text-amber-700') }}">{{e.payment_status}}</span>
+        </td>
+        <td class="p-3"><span class="text-xs px-2 py-0.5 rounded bg-slate-100">{{e.status}}</span></td>
+        <td class="p-3 text-xs text-slate-500">{{e.created_at.strftime('%d %b %H:%M')}}</td>
+        <td class="p-3 text-right">
+          {% if e.payment_status == 'pending' %}
+            <a href="{{url_for('csc_pay', eid=e.id)}}" class="text-amber-600 font-semibold">Pay Now</a>
+          {% else %}
+            <a href="{{url_for('csc_view', eid=e.id)}}" class="text-sky-600">View</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="p-8 text-center text-slate-500">No enrolments yet. Click <b>+ New Enrolment</b> to begin.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

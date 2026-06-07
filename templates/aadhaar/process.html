@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Process {{e.token_number}}{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-3">Process Enrolment</h1>
+<div class="text-sm text-slate-500 mb-4">Token <b>{{e.token_number}}</b> • Ref <b>{{e.ref_no}}</b></div>
+
+<div class="grid md:grid-cols-2 gap-4">
+  <div class="bg-white rounded-2xl shadow p-5 text-sm space-y-2">
+    <h3 class="font-semibold text-base mb-2">Customer Data (copy to UCL)</h3>
+    {% for label,val in [('Full Name', e.full_name), ('Father', e.father_name),
+                         ('DOB', e.dob), ('Gender', e.gender),
+                         ('Mobile', e.mobile), ('Email', e.email),
+                         ('Address', e.address_line), ('City', e.city),
+                         ('State', e.state), ('Pincode', e.pincode),
+                         ('Existing Aadhaar', e.existing_aadhaar)] %}
+      {% if val %}
+      <div class="flex items-center justify-between border-b pb-1">
+        <div><span class="text-slate-500 text-xs">{{label}}:</span> <b>{{val}}</b></div>
+        <button type="button" onclick="copyText('{{val}}', this)" class="text-xs bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded">Copy</button>
+      </div>
+      {% endif %}
+    {% endfor %}
+    {% if docs %}
+    <div class="pt-2">
+      <div class="font-semibold text-xs text-slate-500 mb-1">Documents</div>
+      <div class="flex gap-2 flex-wrap">
+        {% for d in docs %}
+        <a href="/static/uploads/{{d.stored_name}}" target="_blank" class="text-xs bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded">📎 {{d.doc_type}}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="bg-white rounded-2xl shadow p-5 space-y-3 text-sm">
+    <h3 class="font-semibold text-base">Submit Result</h3>
+    <input name="urn" placeholder="URN from UCL" value="{{e.urn or ''}}" class="w-full border rounded-lg px-3 py-2">
+    <input name="eid" placeholder="EID" value="{{e.eid or ''}}" class="w-full border rounded-lg px-3 py-2">
+    <input name="aadhaar_number" placeholder="Aadhaar number (if generated)" value="{{e.aadhaar_number or ''}}" class="w-full border rounded-lg px-3 py-2">
+    <textarea name="notes" placeholder="Notes" rows="2" class="w-full border rounded-lg px-3 py-2">{{e.operator_notes or ''}}</textarea>
+    <div>
+      <label class="text-xs text-slate-500">Proof of completion (UCL screenshot/PDF) — required to submit</label>
+      <input type="file" name="proof" accept=".png,.jpg,.jpeg,.pdf" class="w-full border rounded-lg px-3 py-2 bg-slate-50">
+    </div>
+    <div class="flex gap-2 flex-wrap pt-2">
+      <button name="action" value="start" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg">Mark In-Progress</button>
+      <button name="action" value="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg"
+              onclick="return lvConfirm('Submit for admin approval? You must upload proof.')">Submit for Approval</button>
+      <button name="action" value="reject" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg"
+              onclick="return lvConfirm('Reject this enrolment? CSC operator will be notified.')">Reject</button>
+    </div>
+    <textarea name="rejection_reason" placeholder="Rejection reason (if rejecting)" rows="2" class="w-full border rounded-lg px-3 py-2 mt-2"></textarea>
+  </form>
+</div>
+{% endblock %}

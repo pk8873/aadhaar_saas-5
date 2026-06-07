@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Operators{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Operators</h1>
+
+<div class="bg-white rounded-2xl shadow p-5 mb-5">
+  <h3 class="font-semibold mb-3">+ Add Operator (CSC or Aadhaar)</h3>
+  <form method="post" class="grid sm:grid-cols-3 gap-3 text-sm">
+    <input name="username" placeholder="Username *" class="border rounded-lg px-3 py-2" required>
+    <input name="password" placeholder="Password *" class="border rounded-lg px-3 py-2" required>
+    <select name="role" class="border rounded-lg px-3 py-2">
+      <option value="aadhaar_operator">Aadhaar Operator</option>
+      <option value="csc_operator">CSC Operator</option>
+      <option value="admin">Admin</option>
+    </select>
+    <input name="full_name" placeholder="Full Name" class="border rounded-lg px-3 py-2">
+    <input name="email" placeholder="Email" class="border rounded-lg px-3 py-2">
+    <input name="mobile" placeholder="Mobile" class="border rounded-lg px-3 py-2">
+    <select name="branch_id" class="border rounded-lg px-3 py-2 sm:col-span-2">
+      <option value="">— No Branch —</option>
+      {% for b in branches %}<option value="{{b.id}}">{{b.name}}</option>{% endfor %}
+    </select>
+    <button class="bg-sky-600 hover:bg-sky-700 text-white py-2 rounded-lg font-semibold">Create Operator</button>
+  </form>
+  <p class="text-xs text-amber-700 mt-2">💡 Aadhaar Operators cannot self-register — share the created username & password with them manually.</p>
+</div>
+
+<div class="bg-white rounded-2xl shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-600">
+      <tr><th class="p-3">Username</th><th class="p-3">Role</th><th class="p-3">Name</th>
+          <th class="p-3">Password</th><th class="p-3">Wallet</th><th class="p-3">Status</th>
+          <th class="p-3">Actions</th></tr>
+    </thead>
+    <tbody class="divide-y">
+    {% for u in ops %}
+      <tr class="{{ 'opacity-50' if not u.is_active }}">
+        <td class="p-3 font-mono">{{u.username}}</td>
+        <td class="p-3"><span class="text-xs px-2 py-0.5 rounded bg-slate-100">{{ROLE_LABEL[u.role]}}</span></td>
+        <td class="p-3">{{u.full_name or '—'}}<div class="text-xs text-slate-500">{{u.email or u.mobile or ''}}</div></td>
+        <td class="p-3 font-mono text-xs">
+          <span id="pw-{{u.id}}" class="bg-slate-100 px-2 py-0.5 rounded">••••••</span>
+          <button onclick="document.getElementById('pw-{{u.id}}').innerText='{{u.password_plain or "—"}}'" class="text-xs text-sky-600 ml-1">show</button>
+        </td>
+        <td class="p-3">₹{{ '%.2f'|format(u.wallet_balance or 0) }}</td>
+        <td class="p-3">{% if u.is_active %}<span class="text-emerald-600">Active</span>{% else %}<span class="text-rose-600">Suspended</span>{% endif %}</td>
+        <td class="p-3 space-x-1">
+          <form method="post" action="{{url_for('admin_reset_pw', uid=u.id)}}" class="inline" onsubmit="return lvConfirm('Reset password for {{u.username}}?')">
+            <input name="new_password" placeholder="new pw" class="border rounded px-2 py-0.5 text-xs w-20">
+            <button class="text-xs bg-amber-500 hover:bg-amber-600 text-white px-2 py-0.5 rounded">Reset</button>
+          </form>
+          <form method="post" action="{{url_for('admin_toggle_op', uid=u.id)}}" class="inline" onsubmit="return lvConfirm('Toggle active state?')">
+            <button class="text-xs bg-slate-600 hover:bg-slate-700 text-white px-2 py-0.5 rounded">{{ 'Suspend' if u.is_active else 'Activate' }}</button>
+          </form>
+          <form method="post" action="{{url_for('admin_delete_op', uid=u.id)}}" class="inline" onsubmit="return lvConfirm('Delete {{u.username}} permanently? This cannot be undone.')">
+            <button class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-2 py-0.5 rounded">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

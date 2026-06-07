@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Revenue{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Revenue & Expenses</h1>
+<div class="grid sm:grid-cols-4 gap-3 mb-5">
+  <div class="bg-emerald-600 text-white rounded-xl p-4"><div class="text-xs">Total Revenue</div><div class="text-2xl font-bold">₹{{ '%.0f'|format(total_rev) }}</div></div>
+  <div class="bg-slate-700 text-white rounded-xl p-4"><div class="text-xs">Admin Earnings</div><div class="text-2xl font-bold">₹{{ '%.0f'|format(admin_earn) }}</div></div>
+  <div class="bg-indigo-600 text-white rounded-xl p-4"><div class="text-xs">Paid to Operators</div><div class="text-2xl font-bold">₹{{ '%.0f'|format(op_paid) }}</div></div>
+  <div class="bg-rose-600 text-white rounded-xl p-4"><div class="text-xs">Refunded</div><div class="text-2xl font-bold">₹{{ '%.0f'|format(refunded) }}</div></div>
+</div>
+
+<div class="bg-white rounded-2xl shadow p-5 mb-5">
+  <h3 class="font-semibold mb-3">Add Expense</h3>
+  <form method="post" class="grid sm:grid-cols-4 gap-2 text-sm">
+    <select name="branch_id" class="border rounded-lg px-3 py-2"><option value="">— Branch —</option>
+      {% for b in branches %}<option value="{{b.id}}">{{b.name}}</option>{% endfor %}
+    </select>
+    <input name="category" placeholder="Category *" required class="border rounded-lg px-3 py-2">
+    <input name="amount" type="number" step="0.01" placeholder="Amount *" required class="border rounded-lg px-3 py-2">
+    <input name="note" placeholder="Note" class="border rounded-lg px-3 py-2">
+    <button class="bg-sky-600 text-white py-2 rounded-lg sm:col-span-4">Add</button>
+  </form>
+</div>
+
+<h3 class="font-semibold mb-2">Recent Paid Enrolments</h3>
+<div class="bg-white rounded-2xl shadow overflow-x-auto mb-5">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Token</th><th class="p-3">Customer</th><th class="p-3">Fee</th><th class="p-3">Op Comm</th><th class="p-3">Admin Comm</th><th class="p-3">Date</th></tr></thead>
+    <tbody class="divide-y">
+    {% for e in paid %}
+      <tr><td class="p-3 font-mono text-xs">{{e.token_number}}</td><td class="p-3">{{e.full_name}}</td><td class="p-3">₹{{e.fee}}</td><td class="p-3">₹{{e.operator_commission or 0}}</td><td class="p-3">₹{{e.admin_commission or 0}}</td><td class="p-3 text-xs">{{(e.paid_at or e.created_at).strftime('%d %b %H:%M')}}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h3 class="font-semibold mb-2">Expenses</h3>
+<div class="bg-white rounded-2xl shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-slate-600"><tr><th class="p-3">Date</th><th class="p-3">Category</th><th class="p-3">Amount</th><th class="p-3">Note</th></tr></thead>
+    <tbody class="divide-y">
+      {% for x in expenses %}<tr><td class="p-3 text-xs">{{x.spent_on}}</td><td class="p-3">{{x.category}}</td><td class="p-3">₹{{x.amount}}</td><td class="p-3 text-xs">{{x.note or ''}}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

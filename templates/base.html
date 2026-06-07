@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Aadhaar Pre-Enrolment{% endblock %}</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/static/icon.png">
+<link rel="apple-touch-icon" href="/static/icon.png">
+<meta name="theme-color" content="#0ea5e9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>body{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto}
+.flash-popup{animation:slide .3s ease-out}
+@keyframes slide{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+{% if current_user.is_authenticated %}
+<nav class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between shadow flex-wrap gap-3">
+  <a href="{{url_for('dashboard')}}" class="font-bold text-lg">🆔 Aadhaar PE</a>
+  <div class="flex items-center gap-3 text-sm flex-wrap">
+    {% if current_user.role == 'admin' %}
+      <a href="{{url_for('admin_dashboard')}}" class="hover:text-sky-300">Dashboard</a>
+      <a href="{{url_for('admin_approvals')}}" class="hover:text-sky-300">Approvals</a>
+      <a href="{{url_for('admin_operators')}}" class="hover:text-sky-300">Operators</a>
+      <a href="{{url_for('admin_branches')}}" class="hover:text-sky-300">Branches</a>
+      <a href="{{url_for('admin_enrolments')}}" class="hover:text-sky-300">Enrolments</a>
+      <a href="{{url_for('admin_revenue')}}" class="hover:text-sky-300">Revenue</a>
+      <a href="{{url_for('admin_analytics')}}" class="hover:text-sky-300">Analytics</a>
+      <a href="{{url_for('admin_logs')}}" class="hover:text-sky-300">Logs</a>
+    {% elif current_user.role == 'csc_operator' %}
+      <a href="{{url_for('csc_dashboard')}}" class="hover:text-sky-300">My Enrolments</a>
+      <a href="{{url_for('csc_new')}}" class="bg-sky-600 hover:bg-sky-700 px-3 py-1 rounded">+ New Enrolment</a>
+    {% elif current_user.role == 'aadhaar_operator' %}
+      <a href="{{url_for('aadhaar_dashboard')}}" class="hover:text-sky-300">Processing Queue</a>
+    {% endif %}
+    <a href="{{url_for('notifications')}}" class="relative hover:text-sky-300" title="Notifications">
+      🔔
+      {% if unread_count and unread_count > 0 %}
+      <span class="absolute -top-2 -right-2 bg-rose-500 text-xs px-1.5 rounded-full">{{unread_count}}</span>
+      {% endif %}
+    </a>
+    <span class="text-slate-300 border-l border-slate-700 pl-3 text-xs sm:text-sm">
+      {{current_user.full_name or current_user.username}}
+      <span class="bg-slate-700 px-2 py-0.5 rounded ml-1">{{ROLE_LABEL[current_user.role]}}</span>
+    </span>
+    <a href="{{url_for('logout')}}" class="bg-rose-600 hover:bg-rose-700 px-3 py-1 rounded">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="max-w-7xl mx-auto p-4 sm:p-6">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat,msg in msgs %}
+      <div class="flash-popup mb-3 px-4 py-3 rounded shadow {{ 'bg-emerald-100 text-emerald-800 border border-emerald-300' if cat=='success' else 'bg-rose-100 text-rose-800 border border-rose-300' }}">
+        {{msg}}
+      </div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+
+<button id="pwa-install" class="hidden fixed bottom-4 right-4 bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-full shadow-lg z-50">
+  📲 Install App
+</button>
+
+<script>
+// PWA install
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('pwa-install').classList.remove('hidden');
+});
+document.getElementById('pwa-install').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('pwa-install').classList.add('hidden');
+});
+
+function copyText(t,btn){navigator.clipboard.writeText(t).then(()=>{if(btn){const o=btn.innerText;btn.innerText='✓ Copied';setTimeout(()=>btn.innerText=o,1200);}});}
+
+// Friendly confirm dialog used in destructive actions
+function lvConfirm(msg){ return confirm(msg); }
+
+// Poll unread notifications every 60s
+{% if current_user.is_authenticated %}
+setInterval(async () => {
+  try {
+    const r = await fetch('/api/notifications/unread'); const j = await r.json();
+    const b = document.querySelector('a[href="{{url_for("notifications")}}"] span');
+    if (b && j.unread !== undefined) {
+      if (j.unread > 0) { b.textContent = j.unread; b.classList.remove('hidden'); }
+    }
+  } catch(e){}
+}, 60000);
+{% endif %}
+</script>
+</body></html>

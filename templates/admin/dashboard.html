@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Admin Overview</h1>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+  {% for label,val,color in [
+    ('CSC Operators', stats.operators_csc, 'sky'),
+    ('Aadhaar Operators', stats.operators_aad, 'indigo'),
+    ('Branches', stats.branches, 'slate'),
+    ('Total Enrolments', stats.enr_total, 'emerald'),
+    ('Pending/In Progress', stats.enr_pending, 'amber'),
+    ('Awaiting Approval', stats.enr_submitted, 'violet'),
+    ('Approved', stats.enr_approved, 'emerald'),
+    ('Today', stats.enr_today, 'sky'),
+  ] %}
+    <div class="bg-white rounded-xl shadow p-4">
+      <div class="text-xs text-slate-500">{{label}}</div>
+      <div class="text-2xl font-bold text-{{color}}-600">{{val}}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid sm:grid-cols-2 gap-3 mb-5">
+  <div class="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-xl p-5 shadow">
+    <div class="text-xs uppercase">Total Revenue</div>
+    <div class="text-3xl font-bold">₹ {{ '%.2f'|format(stats.revenue) }}</div>
+  </div>
+  <div class="bg-gradient-to-br from-slate-700 to-slate-900 text-white rounded-xl p-5 shadow">
+    <div class="text-xs uppercase">Admin Earnings (approved commissions)</div>
+    <div class="text-3xl font-bold">₹ {{ '%.2f'|format(stats.admin_earnings) }}</div>
+  </div>
+</div>
+
+{% if stats.enr_submitted %}
+<a href="{{url_for('admin_approvals')}}" class="block bg-violet-100 border border-violet-300 text-violet-800 rounded-xl p-4 mb-4 hover:bg-violet-200">
+  ⚡ <b>{{stats.enr_submitted}} task(s) awaiting your approval.</b> Click to review.
+</a>
+{% endif %}
+
+<h2 class="text-lg font-bold mb-2">Recent Enrolments</h2>
+<div class="bg-white rounded-2xl shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-600 text-left">
+      <tr><th class="p-3">Token</th><th class="p-3">Customer</th><th class="p-3">Fee</th><th class="p-3">Status</th><th class="p-3">Date</th></tr>
+    </thead>
+    <tbody class="divide-y">
+    {% for e in recent %}
+      <tr class="hover:bg-slate-50">
+        <td class="p-3 font-mono text-xs">{{e.token_number}}</td>
+        <td class="p-3">{{e.full_name}}</td>
+        <td class="p-3">₹{{e.fee}}</td>
+        <td class="p-3"><span class="text-xs px-2 py-0.5 rounded bg-slate-100">{{e.status}}</span></td>
+        <td class="p-3 text-xs text-slate-500">{{e.created_at.strftime('%d %b %H:%M')}}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

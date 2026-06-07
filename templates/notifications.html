@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">🔔 Notifications</h1>
+<div class="bg-white rounded-2xl shadow divide-y">
+  {% for n in items %}
+    <a href="{{n.link or '#'}}" class="block p-4 hover:bg-slate-50 {{ '' if n.is_read else 'bg-sky-50' }}">
+      <div class="flex justify-between">
+        <div class="font-semibold">{{n.title}}</div>
+        <div class="text-xs text-slate-500">{{n.created_at.strftime('%d %b %H:%M')}}</div>
+      </div>
+      <div class="text-sm text-slate-600 mt-1">{{n.body}}</div>
+    </a>
+  {% else %}
+    <div class="p-6 text-center text-slate-500">No notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}
